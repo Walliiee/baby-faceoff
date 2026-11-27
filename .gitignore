@@ -1,0 +1,8 @@
+# Your quiz: kid names, family photos, the announcer recordings and (if you use it) your ElevenLabs key.
+# Never publish this folder.
+data/
+
+node_modules/
+*.tgz
+*.log
+.DS_Store

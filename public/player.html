@@ -1,0 +1,88 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+<meta name="theme-color" content="#fbf3e4">
+<title>Baby Face-Off</title>
+<link rel="stylesheet" href="/style.css">
+<style>
+  body { min-height: 100dvh; display: flex; flex-direction: column; overscroll-behavior: none; }
+  #app { flex: 1; display: flex; flex-direction: column; min-height: 0; }
+  header.me {
+    display: flex; align-items: center; gap: 10px; padding: 10px 16px; padding-top: max(10px, env(safe-area-inset-top));
+    border-bottom: 3px solid var(--ink); background: var(--card);
+  }
+  header.me .av { font-size: 30px; }
+  header.me .name { font-weight: 800; flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  header.me .score { font-weight: 900; font-size: 20px; }
+  header.me .rank { font-size: 13px; color: var(--ink-2); font-weight: 700; text-align: right; }
+  main { flex: 1; display: flex; flex-direction: column; padding: 16px; padding-bottom: max(16px, env(safe-area-inset-bottom)); gap: 14px; max-width: 560px; width: 100%; margin: 0 auto; }
+  .center { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; gap: 12px; }
+  h1 { font-size: 34px; margin: 0; line-height: 1.05; letter-spacing: -.5px; }
+  h2 { font-size: 24px; margin: 0; }
+  .logo { font-size: 44px; font-weight: 900; letter-spacing: -1px; line-height: .95; transform: rotate(-2deg); }
+  .logo span { color: var(--pink); -webkit-text-stroke: 2px var(--ink); }
+
+  /* join */
+  .field { width: 100%; border: 3px solid var(--ink); border-radius: 14px; padding: 14px 16px; font-size: 20px; font-weight: 700; background: var(--card); }
+  .avatars { display: grid; grid-template-columns: repeat(5, 1fr); gap: 8px; width: 100%; }
+  .avatars button { font-size: 30px; aspect-ratio: 1; border: 2px solid transparent; border-radius: 14px; background: transparent; padding: 0; }
+  .avatars button.sel { border-color: var(--ink); background: var(--card); box-shadow: 2px 2px 0 var(--ink); }
+  .bigbtn { width: 100%; font-size: 22px; padding: 16px; }
+
+  .bigav { font-size: 96px; animation: popIn .5s; cursor: pointer; user-select: none; }
+  .bigav.wiggle { animation: wiggle .4s; }
+
+  /* question */
+  .qhead { display: flex; justify-content: space-between; align-items: center; gap: 8px; font-weight: 800; }
+  .qtext { font-size: 22px; font-weight: 800; line-height: 1.2; }
+  .qimg { width: 100%; max-height: 32dvh; object-fit: contain; border-radius: 14px; border: 3px solid var(--ink); background: var(--paper-2); }
+  .pairimgs { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .pairimgs img { width: 100%; height: 26dvh; object-fit: contain; border-radius: 14px; border: 3px solid var(--ink); background: var(--paper-2); }
+  .timer { height: 10px; border-radius: 99px; background: var(--paper-2); border: 2px solid var(--ink); overflow: hidden; }
+  .timer > div { height: 100%; background: var(--ink); transform-origin: left; }
+  .answers { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; flex: 1; min-height: 220px; }
+  .answers.n2 { grid-template-columns: 1fr; }
+  .answers.n3 > :last-child, .answers.n5 > :last-child { grid-column: span 2; }
+  .answers.n5 .ans, .answers.n6 .ans { min-height: 70px; font-size: 19px; flex-direction: row; gap: 10px; padding: 8px 10px; }
+  /* no photos on the phone: nothing but the answers, so they are as big as the screen allows */
+  .answers.big .ans { font-size: 30px; gap: 12px; }
+  .answers.big .ans .letter { font-size: 26px; }
+  .ans {
+    background: var(--opt); color: #fff; border: 3px solid var(--ink); border-radius: 18px; box-shadow: 4px 4px 0 var(--ink);
+    display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px; padding: 10px;
+    font-size: 22px; font-weight: 900; text-shadow: 0 2px 0 rgba(0,0,0,.25); min-height: 96px; overflow: hidden;
+  }
+  .ans:active { transform: translate(4px, 4px); box-shadow: none; }
+  .ans .letter { font-size: 18px; text-shadow: none; }
+  .ans img { max-width: 100%; max-height: 18dvh; border-radius: 10px; border: 2px solid #fff; object-fit: cover; }
+  .ans.removed { opacity: .18; pointer-events: none; filter: grayscale(1); }
+  .ans.chosen { outline: 5px solid var(--ink); outline-offset: 2px; }
+  .jokers { display: flex; gap: 10px; }
+  .jokers .btn { flex: 1; font-size: 15px; padding: 10px; }
+  .jokers .btn.on { background: var(--gold); }
+
+  /* result */
+  .result { border-radius: 22px; border: 3px solid var(--ink); box-shadow: var(--shadow); padding: 22px 18px; color: #fff; text-align: center; animation: popIn .45s; }
+  .result.good { background: var(--good); }
+  .result.bad { background: var(--bad); }
+  .result.none { background: var(--ink-2); }
+  .result .big { font-size: 40px; font-weight: 900; line-height: 1; }
+  .result .pts { font-size: 54px; font-weight: 900; margin-top: 8px; text-shadow: 0 3px 0 rgba(0,0,0,.25); }
+  .chips { display: flex; flex-wrap: wrap; gap: 6px; justify-content: center; margin-top: 12px; }
+  .chips .badge { color: var(--ink); }
+  .rankcard { padding: 16px; text-align: center; }
+  .rankcard .r { font-size: 48px; font-weight: 900; line-height: 1; }
+  .move-up { color: var(--good); } .move-down { color: var(--bad); }
+  .podium-mini { display: flex; flex-direction: column; gap: 8px; width: 100%; }
+  .podium-mini div { display: flex; gap: 10px; align-items: center; padding: 10px 14px; font-weight: 800; }
+  .podium-mini .s { margin-left: auto; }
+  .fire { display: inline-block; animation: flame .6s infinite; }
+</style>
+</head>
+<body class="party-bg">
+<div id="app"></div>
+<script type="module" src="/player.js"></script>
+</body>
+</html>
